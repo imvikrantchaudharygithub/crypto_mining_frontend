@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
+import QueryRoiTrigger from '@/components/query-roi/QueryRoiTrigger'
 
 // Lazy-load heavy animation client-side only — keeps initial JS / LCP / INP low.
 const HeroParticles = dynamic(() => import('./HeroParticles'), { ssr: false })
@@ -431,6 +432,7 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
             {primary.label ?? 'Start Mining'} <span>→</span>
           </a>
           <a href={ghost.href ?? '#plans'} className="btn-ghost">{ghost.label ?? 'View Plans'}</a>
+          <QueryRoiTrigger variant="hero" />
 
           <div
             className="mono"

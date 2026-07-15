@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogoMark } from '@/components/Logo'
 import { fetchSiteSettings, DEFAULT_CONTACT, digitsOnly, type SiteContact } from '@/lib/siteSettings'
+import QueryRoiTrigger from '@/components/query-roi/QueryRoiTrigger'
 
 const DEFAULT_NAV_LINKS = [
   { label: 'Shop',          href: '/shop' },
@@ -137,6 +138,8 @@ export default function Navbar({
               </Link>
             )
           })}
+          <span style={{ width: 1, height: 18, background: 'rgba(168,224,99,0.22)', margin: '0 6px' }} />
+          <QueryRoiTrigger variant="nav" />
         </div>
 
         {/* Desktop CTA — Call Us */}
@@ -223,10 +226,13 @@ export default function Navbar({
               {l.label}
             </Link>
           ))}
+          <div style={{ marginTop: 20, opacity: 0, animation: `fadeSlideUp 0.4s cubic-bezier(.2,.8,.2,1) 300ms forwards` }}>
+            <QueryRoiTrigger variant="mobile" onClick={() => setMenuOpen(false)} />
+          </div>
           <a
             href={callHref}
             className="btn-primary nav-call-glow"
-            style={{ marginTop: 24, opacity: 0, animation: `fadeSlideUp 0.4s cubic-bezier(.2,.8,.2,1) 320ms forwards`, gap: 8 }}
+            style={{ marginTop: 14, opacity: 0, animation: `fadeSlideUp 0.4s cubic-bezier(.2,.8,.2,1) 360ms forwards`, gap: 8 }}
             onClick={() => setMenuOpen(false)}
             aria-label={`${callLabel} — ${callDisplay}`}
           >
