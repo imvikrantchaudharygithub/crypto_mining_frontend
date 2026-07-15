@@ -17,11 +17,18 @@ export default function QueryRoiModal() {
   const { isOpen, close } = useQueryRoi()
   const [state, dispatch] = useReducer(funnelReducer, initialFunnelState)
   const cardRef = useRef<HTMLDivElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
 
   // Reset the wizard each time it opens.
   useEffect(() => {
     if (isOpen) dispatch({ type: 'RESET' })
   }, [isOpen])
+
+  // Scroll the modal body back to the top whenever the step changes, so the
+  // start of each step is visible even on short screens where the body scrolls.
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 })
+  }, [state.step])
 
   // Focus management + Tab focus trap within the card.
   useEffect(() => {
@@ -94,8 +101,8 @@ export default function QueryRoiModal() {
           </button>
         </div>
 
-        {/* Body */}
-        <div style={{ padding: 'clamp(22px,4vw,32px)' }}>
+        {/* Body — scrollable region; header above stays pinned */}
+        <div ref={bodyRef} style={bodyStyle}>
           {showTopCopy && (
             <div style={{ textAlign: 'center' }}>
               <span style={taglineStyle}>{c.tagline}</span>
@@ -150,19 +157,29 @@ function StepRouter({ state, dispatch }: { state: FunnelState; dispatch: Dispatc
 }
 
 /* ---- styles (ported from the approved mockup) ---- */
+// Flex centering + overflow-y auto lets the card scroll from the top when it is
+// taller than the viewport, instead of being clipped (grid place-items:center
+// clips the top of over-tall content). Card also caps its own height and scrolls
+// its body internally so the header/close button stay reachable on short screens.
 const backdropStyle: React.CSSProperties = {
   position: 'fixed', inset: 0, zIndex: 200,
   background: 'rgba(10,22,40,0.70)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
-  display: 'grid', placeItems: 'center', padding: 16, overflowY: 'auto',
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+  padding: 16, overflowY: 'auto',
 }
 const cardStyle: React.CSSProperties = {
-  position: 'relative', width: '100%', maxWidth: 560, background: 'var(--cream)',
+  position: 'relative', width: '100%', maxWidth: 560, margin: 'auto', background: 'var(--cream)',
   borderRadius: 'var(--radius-lg)', boxShadow: '0 24px 60px -20px rgba(0,0,0,0.55)',
   overflow: 'hidden', color: 'var(--ink)', outline: 'none',
+  display: 'flex', flexDirection: 'column', maxHeight: 'calc(100dvh - 32px)',
 }
 const headStyle: React.CSSProperties = {
+  flexShrink: 0,
   display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
   padding: '18px 20px', borderBottom: '1px solid rgba(10,22,40,0.07)',
+}
+const bodyStyle: React.CSSProperties = {
+  flex: 1, minHeight: 0, overflowY: 'auto', padding: 'clamp(22px,4vw,32px)',
 }
 const markStyle: React.CSSProperties = {
   width: 30, height: 30, borderRadius: 9, background: 'var(--navy-900)', display: 'grid', placeItems: 'center',

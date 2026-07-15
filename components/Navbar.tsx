@@ -51,6 +51,15 @@ export default function Navbar({
     return () => { document.body.style.overflow = '' }
   }, [menuOpen])
 
+  // The nav collapses to a hamburger at <=1180px. If the viewport grows past
+  // that (e.g. rotate to landscape) while the mobile menu is open, close it so
+  // the overlay doesn't linger over the desktop layout.
+  useEffect(() => {
+    const onResize = () => { if (window.innerWidth > 1180) setMenuOpen(false) }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
   const logoHref = isHome ? '#' : '/'
 
   return (
@@ -138,7 +147,6 @@ export default function Navbar({
               </Link>
             )
           })}
-          <span style={{ width: 1, height: 18, background: 'rgba(168,224,99,0.22)', margin: '0 6px' }} />
           <QueryRoiTrigger variant="nav" />
         </div>
 
@@ -245,8 +253,12 @@ export default function Navbar({
       )}
 
       <style>{`
-        @media (max-width: 768px) {
+        /* Collapse the (crowded) desktop nav to the hamburger before it can
+           overflow. Scoped to the navbar so the global .hide-mobile utility
+           (used elsewhere) is unaffected. */
+        @media (max-width: 1180px) {
           .mobile-hamburger { display: flex !important; }
+          nav .hide-mobile { display: none !important; }
         }
         @keyframes fadeSlideUp {
           from { opacity: 0; transform: translateY(24px); }
