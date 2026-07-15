@@ -8,6 +8,7 @@ import LanguageStep from './steps/LanguageStep'
 import RateStep from './steps/RateStep'
 import CheapPowerStep from './steps/CheapPowerStep'
 import DetailsStep from './steps/DetailsStep'
+import SuccessStep from './steps/SuccessStep'
 import type { Dispatch } from 'react'
 
 const PROGRESS_LABELS = ['Rates', 'Details', 'List']
@@ -141,12 +142,10 @@ function StepRouter({ state, dispatch }: { state: FunnelState; dispatch: Dispatc
       return <CheapPowerStep state={state} dispatch={dispatch} />
     case 'details':
       return <DetailsStep state={state} dispatch={dispatch} />
+    case 'success':
+      return <SuccessStep state={state} dispatch={dispatch} />
     default:
-      return (
-        <div style={{ textAlign: 'center', padding: 20, color: 'var(--navy-500)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>
-          [{state.step} step]
-        </div>
-      )
+      return null
   }
 }
 
