@@ -25,7 +25,7 @@ export const COPY = {
     s15no: 'No, I only have this rate',
     s2title: 'Where should we send the price list?',
     s2name: 'Full Name',
-    s2namePh: 'John Doe',
+    s2namePh: 'Write your full name',
     s2phone: 'WhatsApp Number',
     s2phonePh: '10-digit number',
     s2btn: 'Unlock Price List',
