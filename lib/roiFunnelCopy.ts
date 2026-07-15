@@ -77,7 +77,7 @@ export const COPY = {
     hotSub: 'Hi {name}, aapka setup perfect hai. Niche click karein aur WhatsApp par apna price list turant paayein.',
     coldSub: 'Thanks {name}. Niche click karein aur hum WhatsApp par aapke rate ke hisaab se machines batayenge.',
   },
-} as const
+}
 
 export type Copy = typeof COPY['en']
 

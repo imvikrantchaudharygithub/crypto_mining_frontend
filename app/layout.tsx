@@ -3,6 +3,7 @@ import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import WhatsAppFab from '@/components/WhatsAppFab'
 import CallFab from '@/components/CallFab'
+import { QueryRoiProvider } from '@/components/query-roi/QueryRoiProvider'
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -207,9 +208,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        {children}
-        <CallFab />
-        <WhatsAppFab />
+        <QueryRoiProvider>
+          {children}
+          <CallFab />
+          <WhatsAppFab />
+        </QueryRoiProvider>
       </body>
     </html>
   )
