@@ -2,8 +2,11 @@
 
 import { Fragment, useEffect, useReducer, useRef } from 'react'
 import { useQueryRoi } from './QueryRoiProvider'
-import { funnelReducer, initialFunnelState, progressIndex } from './funnelState'
+import { funnelReducer, initialFunnelState, progressIndex, type FunnelState, type Action } from './funnelState'
 import { getCopy } from '@/lib/roiFunnelCopy'
+import LanguageStep from './steps/LanguageStep'
+import RateStep from './steps/RateStep'
+import type { Dispatch } from 'react'
 
 const PROGRESS_LABELS = ['Rates', 'Details', 'List']
 
@@ -116,9 +119,9 @@ export default function QueryRoiModal() {
             </div>
           )}
 
-          {/* Step router — real step components land in Tasks 6–8 */}
+          {/* Step router */}
           <div style={{ marginTop: showProgress ? 6 : 20 }}>
-            <StepRouter step={state.step} />
+            <StepRouter state={state} dispatch={dispatch} />
           </div>
         </div>
       </div>
@@ -126,12 +129,19 @@ export default function QueryRoiModal() {
   )
 }
 
-function StepRouter({ step }: { step: string }) {
-  return (
-    <div style={{ textAlign: 'center', padding: 20, color: 'var(--navy-500)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>
-      [{step} step]
-    </div>
-  )
+function StepRouter({ state, dispatch }: { state: FunnelState; dispatch: Dispatch<Action> }) {
+  switch (state.step) {
+    case 'language':
+      return <LanguageStep state={state} dispatch={dispatch} />
+    case 'rate':
+      return <RateStep state={state} dispatch={dispatch} />
+    default:
+      return (
+        <div style={{ textAlign: 'center', padding: 20, color: 'var(--navy-500)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>
+          [{state.step} step]
+        </div>
+      )
+  }
 }
 
 /* ---- styles (ported from the approved mockup) ---- */
