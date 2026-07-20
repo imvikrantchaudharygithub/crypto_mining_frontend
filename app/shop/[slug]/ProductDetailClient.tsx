@@ -210,7 +210,7 @@ function ProductHero({ p }: { p: Product }) {
               <span style={{ color: 'rgba(168,224,99,0.7)' }}>━━ {p.noiseNum} dB</span>
             </div>
             <div style={{ position: 'absolute', top: 180, right: 36, zIndex: 2, textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(251,251,243,0.55)' }}>
-              {p.efficiencyNum} J/TH ↙<br />
+              {p.efficiency || `${p.efficiencyNum} J/TH`} ↙<br />
               <span style={{ color: 'rgba(168,224,99,0.7)' }}>efficiency ━━</span>
             </div>
 
@@ -265,7 +265,7 @@ function ProductHero({ p }: { p: Product }) {
           {[
             { k: 'HASHRATE',   v: p.hashrateNum, u: p.hashrateUnit },
             { k: 'POWER',      v: p.powerNum,    u: 'WATT' },
-            { k: 'EFFICIENCY', v: p.efficiencyNum, u: 'J/TH' },
+            { k: 'EFFICIENCY', v: p.efficiencyNum, u: p.efficiency?.replace(String(p.efficiencyNum), '').trim() || 'J/TH' },
             { k: 'NOISE',      v: p.noiseNum,    u: 'DB' },
           ].map((s, i) => (
             <div key={s.k} style={{
