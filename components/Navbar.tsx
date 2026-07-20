@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogoMark } from '@/components/Logo'
@@ -8,13 +8,14 @@ import { fetchSiteSettings, DEFAULT_CONTACT, digitsOnly, type SiteContact } from
 import QueryRoiTrigger from '@/components/query-roi/QueryRoiTrigger'
 
 const DEFAULT_NAV_LINKS = [
-  { label: 'Shop',          href: '/shop' },
-  { label: 'Profitability', href: '/profitability' },
-  { label: 'Service',       href: '/service-request' },
-  { label: 'Warranty',      href: '/warranty' },
-  { label: 'Blog',          href: '/blog' },
-  { label: 'Track Ticket',  href: '/track-ticket' },
-  { label: 'Contact',       href: '/contact' },
+  { label: 'Shop',            href: '/shop' },
+  { label: 'Profitability',   href: '/profitability' },
+  { label: 'Service request', href: '/service-request' },
+  { label: 'Send Repair',     href: '/send-repair' },
+  { label: 'Warranty',        href: '/warranty' },
+  { label: 'Blog',            href: '/blog' },
+  { label: 'Track Ticket',    href: '/track-ticket' },
+  { label: 'Contact',         href: '/contact' },
 ]
 
 export default function Navbar({
@@ -25,6 +26,8 @@ export default function Navbar({
   contact?: SiteContact
 }) {
   const NAV_LINKS = navLinks && navLinks.length > 0 ? navLinks : DEFAULT_NAV_LINKS
+  // The Query / ROI CTA sits in the middle of the desktop link row.
+  const roiInsertIndex = Math.floor(NAV_LINKS.length / 2)
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [contact, setContact] = useState<SiteContact | null>(contactProp ?? null)
@@ -101,53 +104,33 @@ export default function Navbar({
 
         {/* Desktop links */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 2 }} className="hide-mobile">
-          {isHome && (
-            <>
-              {['Stats','Why Us','FAQ'].map((label) => (
-                <a
-                  key={label}
-                  href={`#${label.toLowerCase().replace(/\s/g,'-')}`}
-                  className="mono"
-                  style={{
-                    color: 'var(--mint-300)', textDecoration: 'none',
-                    padding: '8px 12px', borderRadius: 999, fontSize: 10.5,
-                    transition: 'background 0.2s, color 0.2s',
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(168,224,99,0.12)'; e.currentTarget.style.color = 'var(--mint-200)' }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--mint-300)' }}
-                >
-                  {label}
-                </a>
-              ))}
-              <span style={{ width: 1, height: 18, background: 'rgba(168,224,99,0.22)', margin: '0 6px' }} />
-            </>
-          )}
-          {NAV_LINKS.map((l) => {
+          {NAV_LINKS.map((l, i) => {
             const active = pathname === l.href
             return (
-              <Link
-                key={l.label}
-                href={l.href}
-                className="mono"
-                style={{
-                  color: active ? 'var(--mint-200)' : 'var(--mint-400)',
-                  textDecoration: 'none',
-                  padding: '7px 12px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  background: active ? 'rgba(168,224,99,0.16)' : 'transparent',
-                  transition: 'background 0.2s, color 0.2s',
-                  display: 'flex', alignItems: 'center', gap: 5,
-                }}
-                onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'rgba(168,224,99,0.10)' }}
-                onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
-              >
-                {active && <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--mint-500)', display: 'inline-block' }} />}
-                {l.label}
-              </Link>
+              <Fragment key={l.label}>
+                {i === roiInsertIndex && <QueryRoiTrigger variant="nav" />}
+                <Link
+                  href={l.href}
+                  className="mono"
+                  style={{
+                    color: active ? 'var(--mint-200)' : 'var(--mint-400)',
+                    textDecoration: 'none',
+                    padding: '7px 12px',
+                    borderRadius: 999,
+                    fontSize: 10.5,
+                    background: active ? 'rgba(168,224,99,0.16)' : 'transparent',
+                    transition: 'background 0.2s, color 0.2s',
+                    display: 'flex', alignItems: 'center', gap: 5,
+                  }}
+                  onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'rgba(168,224,99,0.10)' }}
+                  onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
+                >
+                  {active && <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--mint-500)', display: 'inline-block' }} />}
+                  {l.label}
+                </Link>
+              </Fragment>
             )
           })}
-          <QueryRoiTrigger variant="nav" />
         </div>
 
         {/* Desktop CTA — Call Us */}

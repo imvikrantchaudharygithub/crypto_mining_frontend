@@ -187,7 +187,7 @@ const markStyle: React.CSSProperties = {
 const chipStyle: React.CSSProperties = {
   fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase',
   color: 'var(--navy-500)', border: '1px solid rgba(10,22,40,0.14)', borderRadius: 999, padding: '5px 10px',
-  marginLeft: 'auto', marginRight: 4,
+  marginLeft: 'auto', marginRight: 4, whiteSpace: 'nowrap',
 }
 const xStyle: React.CSSProperties = {
   border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--navy-500)',
