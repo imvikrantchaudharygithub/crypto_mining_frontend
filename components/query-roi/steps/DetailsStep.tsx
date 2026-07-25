@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { getCopy, interpolate } from '@/lib/roiFunnelCopy'
 import { classify, buildLeadPayload } from '@/lib/roiFunnel'
 import { fetchApi } from '@/lib/apiClient'
+import { trackGenerateLead } from '@/lib/analytics'
 import type { StepProps } from '../funnelState'
 
 export default function DetailsStep({ state, dispatch }: StepProps) {
@@ -32,6 +33,7 @@ export default function DetailsStep({ state, dispatch }: StepProps) {
 
     dispatch({ type: 'SET_FIELD', field: 'name', value: trimmedName })
     dispatch({ type: 'SET_FIELD', field: 'phone', value: phone })
+    trackGenerateLead({ leadType: 'roi_enquiry', method: 'form' })
     dispatch({ type: 'GO_SUCCESS' })
   }
 

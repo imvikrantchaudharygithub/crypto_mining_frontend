@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar'
 import InnerHero from '@/components/InnerHero'
 import FooterCTA from '@/components/FooterCTA'
 import AnimatedNumber from '@/components/AnimatedNumber'
+import { trackGenerateLead, trackFormStart } from '@/lib/analytics'
 
 type ContactData = {
   hero?: { visible?: boolean; tagNum?: string; tagLabel?: string; headline?: string; italicWord?: string; mono?: string }
@@ -87,6 +88,7 @@ export default function ContactPage() {
   const showError = (key: keyof FormState) => touched[key] && errors[key]
 
   const revealRef = useRef<HTMLElement>(null)
+  const contactFormStarted = useRef(false)
   useEffect(() => {
     const els = revealRef.current?.querySelectorAll('.reveal')
     if (!els) return
@@ -276,7 +278,13 @@ export default function ContactPage() {
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ ...form, source: 'website-contact' }),
                     }).catch(() => {})
+                    trackGenerateLead({ leadType: 'contact_form', method: 'form' })
                     setSubmitted(true)
+                  }}
+                  onFocusCapture={() => {
+                    if (contactFormStarted.current) return
+                    contactFormStarted.current = true
+                    trackFormStart('contact')
                   }}
                   style={{
                     background: 'var(--cream)',

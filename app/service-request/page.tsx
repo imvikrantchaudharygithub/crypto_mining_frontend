@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Navbar from '@/components/Navbar'
 import InnerHero from '@/components/InnerHero'
 import FooterCTA from '@/components/FooterCTA'
+import { trackGenerateLead, trackFormStart } from '@/lib/analytics'
 
 type SrData = {
   hero?: { visible?: boolean; tagNum?: string; tagLabel?: string; headline?: string; italicWord?: string; mono?: string }
@@ -68,6 +69,7 @@ export default function ServiceRequestPage() {
   }, [page])
 
   const revealRef = useRef<HTMLElement>(null)
+  const serviceFormStarted = useRef(false)
   useEffect(() => {
     const els = revealRef.current?.querySelectorAll('.reveal')
     if (!els) return
@@ -222,11 +224,17 @@ export default function ServiceRequestPage() {
                       const data = await res.json()
                       if (data.ticketId) setTicketIdRes(data.ticketId)
                       setSubmitted(true)
+                      trackGenerateLead({ leadType: 'service_request', method: 'form' })
                     } catch (err) {
                       console.error('service-request submit failed', err)
                       alert('Sorry, your ticket could not be submitted. Please try again or contact us directly.')
                       return
                     }
+                  }}
+                  onFocusCapture={() => {
+                    if (serviceFormStarted.current) return
+                    serviceFormStarted.current = true
+                    trackFormStart('service_request')
                   }}
                   style={{
                     background: 'var(--cream)',

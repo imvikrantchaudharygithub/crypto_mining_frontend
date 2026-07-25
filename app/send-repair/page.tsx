@@ -11,6 +11,7 @@ import {
   appendRecentRef, readRecentRefs,
   type RepairFormState, type ShipmentType,
 } from '@/lib/repairRequest'
+import { trackGenerateLead, trackFormStart } from '@/lib/analytics'
 
 type RecentEntry = { referenceId: string; status: string; minerModel: string | null }
 
@@ -34,6 +35,7 @@ export default function SendRepairPage() {
   const [referenceId, setReferenceId] = useState('')
   const [copied, setCopied] = useState(false)
   const [recent, setRecent] = useState<RecentEntry[]>([])
+  const repairFormStarted = useRef(false)
 
   const field = (key: keyof RepairFormState) => ({
     value: form[key],
@@ -85,6 +87,7 @@ export default function SendRepairPage() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data?.message || `status ${res.status}`)
+      trackGenerateLead({ leadType: 'repair_request', method: 'form' })
       if (data.referenceId) {
         appendRecentRef(window.localStorage, data.referenceId)
         setReferenceId(data.referenceId)
@@ -233,7 +236,13 @@ export default function SendRepairPage() {
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate style={{
+                <form onSubmit={handleSubmit} noValidate
+                  onFocusCapture={() => {
+                    if (repairFormStarted.current) return
+                    repairFormStarted.current = true
+                    trackFormStart('repair_request')
+                  }}
+                  style={{
                   background: 'var(--cream)', borderRadius: 'var(--radius-lg)',
                   padding: 'clamp(28px,4vw,48px)', border: '1px solid rgba(10,22,40,0.08)',
                   display: 'flex', flexDirection: 'column', gap: 22,
