@@ -8,6 +8,7 @@ import InnerHero from '@/components/InnerHero'
 import FooterCTA from '@/components/FooterCTA'
 import { type Product } from '@/lib/products'
 import { fetchSiteSettings, DEFAULT_CONTACT, digitsOnly, type SiteContact } from '@/lib/siteSettings'
+import { trackViewItemList, trackSelectItem } from '@/lib/analytics'
 
 type PublicStockStatus = 'In Stock' | 'Sold Out' | 'Coming Soon'
 
@@ -199,7 +200,7 @@ function ProductCard({ p, i, contact, origin }: { p: Product; i: number; contact
       style={cardStyle}
       role="link"
       tabIndex={0}
-      onClick={() => router.push(`/shop/${p.slug}`)}
+      onClick={() => { trackSelectItem(p, 'shop_grid'); router.push(`/shop/${p.slug}`) }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
@@ -368,6 +369,13 @@ export default function ShopClient({ initialProducts, initialPage }: { initialPr
   const [contact, setContact] = useState<SiteContact | null>(null)
   const [origin, setOrigin] = useState('')
   const page = initialPage
+
+  const listViewSent = useRef(false)
+  useEffect(() => {
+    if (listViewSent.current || !products || products.length === 0) return
+    listViewSent.current = true
+    trackViewItemList(products, 'shop_grid')
+  }, [products])
 
   useEffect(() => {
     if (initialProducts.length > 0) return

@@ -9,6 +9,7 @@ import { MiningInteraction } from '@/components/MiningInteraction'
 import { type Product } from '@/lib/products'
 import { productFaqs } from '@/lib/schema'
 import { fetchSiteSettings, DEFAULT_CONTACT, digitsOnly, type SiteContact } from '@/lib/siteSettings'
+import { trackViewItem, trackSelectItem } from '@/lib/analytics'
 
 /* ── helpers ───────────────────────────────────────────── */
 function useReveal(ref: React.RefObject<HTMLElement | null>, trigger: unknown = true) {
@@ -813,7 +814,7 @@ function RelatedProducts({ p }: { p: Product }) {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
           {related.map((rp, i) => (
-            <Link key={rp.slug} href={`/shop/${rp.slug}`} style={{ textDecoration: 'none' }}>
+            <Link key={rp.slug} href={`/shop/${rp.slug}`} onClick={() => trackSelectItem(rp, 'related_products')} style={{ textDecoration: 'none' }}>
               <div className="reveal mag-card" style={{
                 background: 'var(--cream)', border: '1px solid rgba(10,22,40,0.12)', borderRadius: 22,
                 padding: 28, display: 'flex', flexDirection: 'column', minHeight: 320,
@@ -890,6 +891,13 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   useReveal(pageRef as React.RefObject<HTMLElement>, product)
 
   const p = product
+
+  const viewSent = useRef<string | null>(null)
+  useEffect(() => {
+    if (!p || viewSent.current === p.slug) return
+    viewSent.current = p.slug
+    trackViewItem(p)
+  }, [p])
 
   return (
     <div ref={pageRef}>
