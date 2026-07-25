@@ -10,8 +10,10 @@ import CheapPowerStep from './steps/CheapPowerStep'
 import DetailsStep from './steps/DetailsStep'
 import SuccessStep from './steps/SuccessStep'
 import type { Dispatch } from 'react'
+import { trackRoiOpen, trackRoiStep } from '@/lib/analytics'
 
 const PROGRESS_LABELS = ['Rates', 'Details', 'List']
+const ROI_STEP_ORDER = ['language', 'rate', 'cheapPower', 'details', 'success'] as const
 
 export default function QueryRoiModal() {
   const { isOpen, close } = useQueryRoi()
@@ -23,6 +25,27 @@ export default function QueryRoiModal() {
   useEffect(() => {
     if (isOpen) dispatch({ type: 'RESET' })
   }, [isOpen])
+
+  // Fire roi_open once per open.
+  const roiOpenSent = useRef(false)
+  useEffect(() => {
+    if (!isOpen) { roiOpenSent.current = false; return }
+    if (roiOpenSent.current) return
+    roiOpenSent.current = true
+    trackRoiOpen('modal')
+  }, [isOpen])
+
+  // Fire roi_step once per distinct step while open.
+  const roiStepsSent = useRef<Set<string>>(new Set())
+  useEffect(() => {
+    if (!isOpen) { roiStepsSent.current = new Set(); return }
+    if (roiStepsSent.current.has(state.step)) return
+    roiStepsSent.current.add(state.step)
+    trackRoiStep({
+      stepNumber: ROI_STEP_ORDER.indexOf(state.step as typeof ROI_STEP_ORDER[number]) + 1,
+      stepName: state.step,
+    })
+  }, [isOpen, state.step])
 
   // Scroll the modal body back to the top whenever the step changes, so the
   // start of each step is visible even on short screens where the body scrolls.
