@@ -37,8 +37,21 @@ export default function QueryRoiModal() {
 
   // Fire roi_step once per distinct step while open.
   const roiStepsSent = useRef<Set<string>>(new Set())
+  // The modal instance persists across close/reopen, so on reopen `state.step`
+  // is briefly the stale step from the previous session until the RESET effect
+  // lands on 'language'. Skip that stale pre-reset render so we don't emit a
+  // phantom step event for a step the user hasn't visited in this open.
+  const roiStepAwaitingReset = useRef(true)
   useEffect(() => {
-    if (!isOpen) { roiStepsSent.current = new Set(); return }
+    if (!isOpen) {
+      roiStepsSent.current = new Set()
+      roiStepAwaitingReset.current = true
+      return
+    }
+    if (roiStepAwaitingReset.current) {
+      if (state.step !== ROI_STEP_ORDER[0]) return
+      roiStepAwaitingReset.current = false
+    }
     if (roiStepsSent.current.has(state.step)) return
     roiStepsSent.current.add(state.step)
     trackRoiStep({
