@@ -1,9 +1,11 @@
-// Single source of truth for GTM dataLayer pushes. Nothing else in the app
-// may touch window.dataLayer directly. All functions are SSR-safe no-ops.
+// Single source of truth for GA4 analytics. Every event is sent through
+// window.gtag (loaded via gtag.js in app/layout.tsx). Nothing else in the app
+// calls gtag directly. All functions are SSR-safe no-ops.
 
 declare global {
   interface Window {
-    dataLayer: Record<string, unknown>[]
+    dataLayer: unknown[]
+    gtag: (...args: unknown[]) => void
   }
 }
 
@@ -35,17 +37,12 @@ interface AnalyticsItem {
   quantity: number
 }
 
-function push(payload: Record<string, unknown>): void {
-  if (typeof window === 'undefined') return
-  window.dataLayer = window.dataLayer || []
-  window.dataLayer.push(payload)
-}
-
-// GTM best practice: clear the ecommerce object before each ecommerce push so
-// item data from a previous event never bleeds into the next one.
-function pushEcommerce(event: string, ecommerce: Record<string, unknown>): void {
-  push({ ecommerce: null })
-  push({ event, ecommerce })
+// Send a GA4 event via gtag. gtag is defined synchronously by the loader
+// snippet and queues calls into the dataLayer until the GA library loads, so a
+// call here is never lost as long as the snippet ran.
+function track(event: string, params: Record<string, unknown>): void {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return
+  window.gtag('event', event, params)
 }
 
 function brandFromName(name: string): string {
@@ -65,21 +62,25 @@ function toItem(p: AnalyticsProduct): AnalyticsItem {
 }
 
 export function trackViewItemList(products: AnalyticsProduct[], listName: string): void {
-  pushEcommerce('view_item_list', {
+  track('view_item_list', {
     item_list_name: listName,
     items: products.map(toItem),
   })
 }
 
 export function trackSelectItem(product: AnalyticsProduct, listName: string): void {
-  pushEcommerce('select_item', {
+  track('select_item', {
     item_list_name: listName,
     items: [toItem(product)],
   })
 }
 
 export function trackViewItem(product: AnalyticsProduct): void {
-  pushEcommerce('view_item', { items: [toItem(product)] })
+  const item = toItem(product)
+  track('view_item', {
+    ...(typeof item.price === 'number' ? { currency: 'INR', value: item.price } : {}),
+    items: [item],
+  })
 }
 
 export function trackGenerateLead(args: {
@@ -90,30 +91,28 @@ export function trackGenerateLead(args: {
 }): void {
   const value =
     typeof args.value === 'number' ? args.value : args.product?.price
-  push({
-    event: 'generate_lead',
+  track('generate_lead', {
     lead_type: args.leadType,
     method: args.method,
     ...(typeof value === 'number' ? { value, currency: 'INR' } : {}),
-    ...(args.product ? { item: toItem(args.product) } : {}),
+    ...(args.product ? { items: [toItem(args.product)] } : {}),
   })
 }
 
 export function trackRoiOpen(source: string): void {
-  push({ event: 'roi_open', source })
+  track('roi_open', { source })
 }
 
 export function trackRoiStep(args: { stepNumber: number; stepName: string }): void {
-  push({ event: 'roi_step', step_number: args.stepNumber, step_name: args.stepName })
+  track('roi_step', { step_number: args.stepNumber, step_name: args.stepName })
 }
 
 export function trackFormStart(formName: string): void {
-  push({ event: 'form_start', form_name: formName })
+  track('form_start', { form_name: formName })
 }
 
 export function trackCalculatorUsed(args: { calcType: string; btcPrice?: number }): void {
-  push({
-    event: 'calculator_used',
+  track('calculator_used', {
     calc_type: args.calcType,
     ...(typeof args.btcPrice === 'number' ? { btc_price: args.btcPrice } : {}),
   })
@@ -123,13 +122,13 @@ export function trackLookup(args: {
   lookupType: 'ticket' | 'repair' | 'warranty'
   result: 'found' | 'not_found' | 'error'
 }): void {
-  push({ event: 'track_lookup', lookup_type: args.lookupType, result: args.result })
+  track('track_lookup', { lookup_type: args.lookupType, result: args.result })
 }
 
 export function trackGuideRead(args: { slug: string; category: 'blog' | 'learn' }): void {
-  push({ event: 'guide_read', slug: args.slug, category: args.category })
+  track('guide_read', { slug: args.slug, category: args.category })
 }
 
 export function trackCtaClick(args: { ctaName: string; location: string }): void {
-  push({ event: 'cta_click', cta_name: args.ctaName, location: args.location })
+  track('cta_click', { cta_name: args.ctaName, location: args.location })
 }

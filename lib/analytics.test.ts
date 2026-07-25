@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
   trackViewItem, trackViewItemList, trackSelectItem, trackGenerateLead,
   trackRoiOpen, trackRoiStep, trackFormStart, trackCalculatorUsed,
@@ -10,13 +10,16 @@ const PRODUCT: AnalyticsProduct = {
   algo: 'SHA-256', price: 550000,
 }
 
-function dl(): any[] {
-  return (globalThis as any).window.dataLayer
+// Returns the [event, params] of the Nth gtag('event', ...) call.
+function call(n = 0): [string, Record<string, unknown>] {
+  const c = (globalThis as any).window.gtag.mock.calls[n]
+  // gtag is invoked as gtag('event', name, params)
+  return [c[1], c[2]]
 }
 
-describe('analytics', () => {
+describe('analytics (gtag transport)', () => {
   beforeEach(() => {
-    ;(globalThis as any).window = { dataLayer: [] }
+    ;(globalThis as any).window = { gtag: vi.fn() }
   })
   afterEach(() => {
     delete (globalThis as any).window
@@ -27,83 +30,101 @@ describe('analytics', () => {
     expect(() => trackViewItem(PRODUCT)).not.toThrow()
   })
 
-  it('creates dataLayer if absent', () => {
+  it('no-ops when window.gtag is not a function', () => {
     ;(globalThis as any).window = {}
-    trackCtaClick({ ctaName: 'hero_shop', location: 'home_hero' })
-    expect(dl()).toHaveLength(1)
+    expect(() => trackCtaClick({ ctaName: 'x', location: 'y' })).not.toThrow()
   })
 
-  it('view_item clears ecommerce then pushes item', () => {
+  it('every track call routes through window.gtag as an event', () => {
+    trackCtaClick({ ctaName: 'hero_shop', location: 'home_hero' })
+    expect((globalThis as any).window.gtag).toHaveBeenCalledTimes(1)
+    expect((globalThis as any).window.gtag.mock.calls[0][0]).toBe('event')
+  })
+
+  it('view_item sends items array with currency + value', () => {
     trackViewItem(PRODUCT)
-    expect(dl()[0]).toEqual({ ecommerce: null })
-    expect(dl()[1]).toEqual({
-      event: 'view_item',
-      ecommerce: {
-        items: [{
-          item_id: 'ANT-S19XP-140', item_name: 'Antminer S19 XP',
-          item_category: 'SHA-256', item_brand: 'Antminer',
-          price: 550000, quantity: 1,
-        }],
-      },
+    const [name, params] = call()
+    expect(name).toBe('view_item')
+    expect(params).toEqual({
+      currency: 'INR',
+      value: 550000,
+      items: [{
+        item_id: 'ANT-S19XP-140', item_name: 'Antminer S19 XP',
+        item_category: 'SHA-256', item_brand: 'Antminer',
+        price: 550000, quantity: 1,
+      }],
     })
+  })
+
+  it('view_item omits currency/value when price is absent', () => {
+    const { price, ...noPrice } = PRODUCT
+    trackViewItem(noPrice)
+    const [, params] = call()
+    expect(params.currency).toBeUndefined()
+    expect(params.value).toBeUndefined()
+    expect((params.items as unknown[])).toHaveLength(1)
   })
 
   it('view_item_list carries list name and all items', () => {
     trackViewItemList([PRODUCT], 'shop_grid')
-    expect(dl()[0]).toEqual({ ecommerce: null })
-    expect(dl()[1].event).toBe('view_item_list')
-    expect(dl()[1].ecommerce.item_list_name).toBe('shop_grid')
-    expect(dl()[1].ecommerce.items).toHaveLength(1)
+    const [name, params] = call()
+    expect(name).toBe('view_item_list')
+    expect(params.item_list_name).toBe('shop_grid')
+    expect((params.items as unknown[])).toHaveLength(1)
   })
 
   it('select_item carries list name and single item', () => {
     trackSelectItem(PRODUCT, 'shop_grid')
-    expect(dl()[1].event).toBe('select_item')
-    expect(dl()[1].ecommerce.item_list_name).toBe('shop_grid')
-    expect(dl()[1].ecommerce.items).toHaveLength(1)
+    const [name, params] = call()
+    expect(name).toBe('select_item')
+    expect(params.item_list_name).toBe('shop_grid')
+    expect((params.items as unknown[])).toHaveLength(1)
   })
 
-  it('generate_lead with product attaches value + currency + item', () => {
+  it('generate_lead with product attaches value + currency + items', () => {
     trackGenerateLead({ leadType: 'whatsapp_product', method: 'whatsapp', product: PRODUCT })
-    expect(dl()[0]).toMatchObject({
-      event: 'generate_lead', lead_type: 'whatsapp_product', method: 'whatsapp',
+    const [name, params] = call()
+    expect(name).toBe('generate_lead')
+    expect(params).toMatchObject({
+      lead_type: 'whatsapp_product', method: 'whatsapp',
       value: 550000, currency: 'INR',
-      item: { item_id: 'ANT-S19XP-140', item_name: 'Antminer S19 XP' },
     })
+    expect((params.items as any[])[0]).toMatchObject({ item_id: 'ANT-S19XP-140' })
   })
 
-  it('generate_lead without product omits value/currency/item', () => {
+  it('generate_lead without product omits value/currency/items', () => {
     trackGenerateLead({ leadType: 'contact_form', method: 'form' })
-    const p = dl()[0]
-    expect(p).toMatchObject({ event: 'generate_lead', lead_type: 'contact_form', method: 'form' })
-    expect(p.value).toBeUndefined()
-    expect(p.currency).toBeUndefined()
-    expect(p.item).toBeUndefined()
+    const [, params] = call()
+    expect(params).toMatchObject({ lead_type: 'contact_form', method: 'form' })
+    expect(params.value).toBeUndefined()
+    expect(params.currency).toBeUndefined()
+    expect(params.items).toBeUndefined()
   })
 
   it('explicit value overrides product price', () => {
     trackGenerateLead({ leadType: 'call', method: 'call', product: PRODUCT, value: 1 })
-    expect(dl()[0].value).toBe(1)
+    expect(call()[1].value).toBe(1)
   })
 
-  it('roi_open / roi_step / form_start / calculator_used / track_lookup / guide_read shapes', () => {
+  it('roi/form/calculator/lookup/guide event names + params', () => {
     trackRoiOpen('navbar')
     trackRoiStep({ stepNumber: 2, stepName: 'rate' })
     trackFormStart('contact')
     trackCalculatorUsed({ calcType: 'profitability', btcPrice: 5400000 })
     trackLookup({ lookupType: 'ticket', result: 'found' })
-    trackGuideRead({ slug: 'is-bitcoin-mining-profitable', category: 'learn' })
-    expect(dl().map((e) => e.event)).toEqual([
+    trackGuideRead({ slug: 'guide-x', category: 'learn' })
+    const names = (globalThis as any).window.gtag.mock.calls.map((c: any[]) => c[1])
+    expect(names).toEqual([
       'roi_open', 'roi_step', 'form_start', 'calculator_used', 'track_lookup', 'guide_read',
     ])
-    expect(dl()[0]).toMatchObject({ event: 'roi_open', source: 'navbar' })
-    expect(dl()[1]).toMatchObject({ event: 'roi_step', step_number: 2, step_name: 'rate' })
-    expect(dl()[3]).toMatchObject({ event: 'calculator_used', calc_type: 'profitability', btc_price: 5400000 })
-    expect(dl()[4]).toMatchObject({ event: 'track_lookup', lookup_type: 'ticket', result: 'found' })
+    expect(call(0)[1]).toMatchObject({ source: 'navbar' })
+    expect(call(1)[1]).toMatchObject({ step_number: 2, step_name: 'rate' })
+    expect(call(3)[1]).toMatchObject({ calc_type: 'profitability', btc_price: 5400000 })
+    expect(call(4)[1]).toMatchObject({ lookup_type: 'ticket', result: 'found' })
   })
 
-  it('brand derives from first word, falls back to Other', () => {
+  it('brand derives from first word', () => {
     trackViewItem({ ...PRODUCT, name: 'WhatsMiner M60' })
-    expect(dl()[1].ecommerce.items[0].item_brand).toBe('WhatsMiner')
+    expect((call()[1].items as any[])[0].item_brand).toBe('WhatsMiner')
   })
 })
