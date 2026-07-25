@@ -9,7 +9,7 @@ import { MiningInteraction } from '@/components/MiningInteraction'
 import { type Product } from '@/lib/products'
 import { productFaqs } from '@/lib/schema'
 import { fetchSiteSettings, DEFAULT_CONTACT, digitsOnly, type SiteContact } from '@/lib/siteSettings'
-import { trackViewItem, trackSelectItem } from '@/lib/analytics'
+import { trackViewItem, trackSelectItem, trackGenerateLead } from '@/lib/analytics'
 
 /* ── helpers ───────────────────────────────────────────── */
 function useReveal(ref: React.RefObject<HTMLElement | null>, trigger: unknown = true) {
@@ -731,6 +731,7 @@ function BuyBox({ p, contact }: { p: Product; contact?: SiteContact | null }) {
                 rel="noopener noreferrer"
                 aria-label={`${_ctaLabel.replace(' →', '')} — chat on WhatsApp`}
                 style={ctaStyle}
+                onClick={() => trackGenerateLead({ leadType: 'whatsapp_product', method: 'whatsapp', product: p })}
                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)' }}
                 onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)' }}
               >
@@ -754,6 +755,7 @@ function BuyBox({ p, contact }: { p: Product; contact?: SiteContact | null }) {
                 boxShadow: '0 4px 20px rgba(37,211,102,0.35)',
                 textDecoration: 'none',
               }}
+              onClick={() => trackGenerateLead({ leadType: 'whatsapp_product', method: 'whatsapp', product: p })}
               onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(37,211,102,0.5)' }}
               onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(37,211,102,0.35)' }}
             >
@@ -775,7 +777,7 @@ function BuyBox({ p, contact }: { p: Product; contact?: SiteContact | null }) {
           </div>
 
           <div style={{ marginTop: 18, fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.1em', color: 'rgba(251,251,243,0.45)', textAlign: 'center' }}>
-            Questions? Call <a href={`tel:${digitsOnly(salesPhone)}`} style={{ color: 'var(--mint-300)', textDecoration: 'none' }}>{salesPhone}</a>
+            Questions? Call <a href={`tel:${digitsOnly(salesPhone)}`} style={{ color: 'var(--mint-300)', textDecoration: 'none' }} onClick={() => trackGenerateLead({ leadType: 'call', method: 'call', product: p })}>{salesPhone}</a>
           </div>
         </div>
       </div>

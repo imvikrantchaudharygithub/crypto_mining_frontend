@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { fetchSiteSettings, DEFAULT_CONTACT, digitsOnly, type SiteContact } from '@/lib/siteSettings'
+import { trackGenerateLead } from '@/lib/analytics'
 
 export default function CallFab({ contact: contactProp }: { contact?: SiteContact }) {
   const [contact, setContact] = useState<SiteContact | null>(contactProp ?? null)
@@ -30,6 +31,7 @@ export default function CallFab({ contact: contactProp }: { contact?: SiteContac
         aria-label={`Call us — ${display}`}
         title={`Call ${display}`}
         className="call-fab"
+        onClick={() => trackGenerateLead({ leadType: 'call', method: 'call' })}
         style={{
           position: 'fixed',
           right: 'clamp(16px, 3vw, 28px)',

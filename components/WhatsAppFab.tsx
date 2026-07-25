@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { fetchSiteSettings, DEFAULT_CONTACT, digitsOnly, type SiteContact } from '@/lib/siteSettings'
+import { trackGenerateLead } from '@/lib/analytics'
 
 export default function WhatsAppFab({ contact: contactProp }: { contact?: SiteContact }) {
   const [contact, setContact] = useState<SiteContact | null>(contactProp ?? null)
@@ -48,6 +49,7 @@ export default function WhatsAppFab({ contact: contactProp }: { contact?: SiteCo
         aria-label="Chat with us on WhatsApp"
         title="Chat on WhatsApp"
         className="wa-fab"
+        onClick={() => trackGenerateLead({ leadType: 'whatsapp_general', method: 'whatsapp' })}
         style={{
           position: 'fixed',
           right: 'clamp(16px, 3vw, 28px)',

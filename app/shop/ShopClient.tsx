@@ -8,7 +8,7 @@ import InnerHero from '@/components/InnerHero'
 import FooterCTA from '@/components/FooterCTA'
 import { type Product } from '@/lib/products'
 import { fetchSiteSettings, DEFAULT_CONTACT, digitsOnly, type SiteContact } from '@/lib/siteSettings'
-import { trackViewItemList, trackSelectItem } from '@/lib/analytics'
+import { trackViewItemList, trackSelectItem, trackGenerateLead } from '@/lib/analytics'
 
 type PublicStockStatus = 'In Stock' | 'Sold Out' | 'Coming Soon'
 
@@ -298,7 +298,7 @@ function ProductCard({ p, i, contact, origin }: { p: Product; i: number; contact
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Buy ${p.name} — chat on WhatsApp`}
-                onClick={(e) => e.stopPropagation()}
+                onClick={(e) => { trackGenerateLead({ leadType: 'whatsapp_product', method: 'whatsapp', product: p }); e.stopPropagation() }}
                 className="btn-primary"
                 style={{
                   flex: 1, justifyContent: 'center', padding: '11px 14px', fontSize: 10.5,
