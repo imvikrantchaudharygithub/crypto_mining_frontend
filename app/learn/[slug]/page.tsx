@@ -3,12 +3,14 @@ import { notFound } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import FooterCTA from '@/components/FooterCTA'
 import { getGuide } from '@/lib/guides'
+import GuideReadTracker from '@/components/analytics/GuideReadTracker'
 
 export default function GuidePage({ params }: { params: { slug: string } }) {
   const g = getGuide(params.slug)
   if (!g) notFound()
   return (
     <main>
+      <GuideReadTracker slug={params.slug} category="learn" />
       <Navbar navLinks={[]} />
       <article style={{ maxWidth: 820, margin: '0 auto', padding: 'clamp(100px,12vw,150px) clamp(24px,5vw,40px)' }}>
         <nav style={{ fontSize: 13, color: 'var(--navy-500)', marginBottom: 24 }}>

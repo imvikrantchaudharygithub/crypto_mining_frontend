@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Navbar from '@/components/Navbar'
 import InnerHero from '@/components/InnerHero'
 import FooterCTA from '@/components/FooterCTA'
+import { trackLookup } from '@/lib/analytics'
 
 /**
  * Bitmain warranty lookup
@@ -98,6 +99,7 @@ export default function WarrantyPage() {
       inputRef.current?.focus()
       return
     }
+    let lookupResult: 'found' | 'not_found' | 'error' = 'error'
     setState({ kind: 'loading' })
     try {
       const res = await fetch(`${WARRANTY_API}?serialNumber=${encodeURIComponent(clean)}`, {
@@ -109,10 +111,12 @@ export default function WarrantyPage() {
       try {
         data = JSON.parse(text)
       } catch {
+        lookupResult = 'error'
         setState({ kind: 'error', message: 'Unexpected response from the warranty service. Try again in a moment.' })
         return
       }
       if (data.code && data.code !== 0) {
+        lookupResult = 'not_found'
         setState({ kind: 'error', message: data.message || 'Warranty lookup failed.' })
         return
       }
@@ -122,13 +126,18 @@ export default function WarrantyPage() {
         !!pick(data, 'productModel', 'model', 'productName', 'warrantyEndDate', 'warrantyExpireDate', 'expireDate', 'endDate', 'shipDate')
 
       if (hasRecord) {
+        lookupResult = 'found'
         setState({ kind: 'found', sn: clean, data })
       } else {
+        lookupResult = 'not_found'
         setState({ kind: 'not-found', sn: clean, data })
       }
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
     } catch {
+      lookupResult = 'error'
       setState({ kind: 'error', message: 'Could not reach the warranty service. Check your connection and retry.' })
+    } finally {
+      trackLookup({ lookupType: 'warranty', result: lookupResult })
     }
   }
 

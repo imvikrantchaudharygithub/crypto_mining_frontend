@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import FooterCTA from '@/components/FooterCTA'
 import { fetchBlogBySlug, fetchBlogs, formatBlogDate, type BlogPost } from '@/lib/blog'
+import GuideReadTracker from '@/components/analytics/GuideReadTracker'
 
 export const revalidate = 600
 
@@ -62,6 +63,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
 
   return (
     <main>
+      <GuideReadTracker slug={params.slug} category="blog" />
       <style dangerouslySetInnerHTML={{ __html: ARTICLE_CSS }} />
       <Navbar navLinks={[]} />
 

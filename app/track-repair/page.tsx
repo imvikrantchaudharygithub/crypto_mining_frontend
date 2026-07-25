@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import InnerHero from '@/components/InnerHero'
 import FooterCTA from '@/components/FooterCTA'
+import { trackLookup } from '@/lib/analytics'
 
 type TrackedRequest = {
   referenceId: string
@@ -59,18 +60,23 @@ function TrackRepairInner() {
   const lookup = useCallback(async (ref: string) => {
     const clean = ref.trim().toUpperCase()
     if (!clean) return
+    let lookupResult: 'found' | 'not_found' | 'error' = 'error'
     setSearching(true)
     setError('')
     setRequest(null)
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/track-repair/${encodeURIComponent(clean)}`, { cache: 'no-store' as RequestCache })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data?.message || 'No repair request found for that reference ID')
+      if (!res.ok) { lookupResult = 'not_found'; throw new Error(data?.message || 'No repair request found for that reference ID') }
+      lookupResult = 'found'
       setRequest(data.request)
     } catch (err) {
+      // lookupResult is already 'not_found' if the throw above set it; any other
+      // failure (network error, JSON parse) keeps the initial 'error' value.
       setError(err instanceof Error ? err.message : 'Lookup failed. Please try again.')
     } finally {
       setSearching(false)
+      trackLookup({ lookupType: 'repair', result: lookupResult })
     }
   }, [])
 

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import QueryRoiTrigger from '@/components/query-roi/QueryRoiTrigger'
+import { trackCtaClick } from '@/lib/analytics'
 
 // Lazy-load heavy animation client-side only — keeps initial JS / LCP / INP low.
 const HeroParticles = dynamic(() => import('./HeroParticles'), { ssr: false })
@@ -427,11 +428,19 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
             transitionDelay: '160ms',
           }}
         >
-          <a href={primary.href ?? '#plans'} className="btn-primary">
+          <a
+            href={primary.href ?? '#plans'}
+            className="btn-primary"
+            onClick={() => trackCtaClick({ ctaName: 'hero_primary', location: 'home_hero' })}
+          >
             <span className="dot" />
             {primary.label ?? 'Start Mining'} <span>→</span>
           </a>
-          <a href={ghost.href ?? '#plans'} className="btn-ghost">{ghost.label ?? 'View Plans'}</a>
+          <a
+            href={ghost.href ?? '#plans'}
+            className="btn-ghost"
+            onClick={() => trackCtaClick({ ctaName: 'hero_ghost', location: 'home_hero' })}
+          >{ghost.label ?? 'View Plans'}</a>
           <QueryRoiTrigger variant="hero" />
 
           <div

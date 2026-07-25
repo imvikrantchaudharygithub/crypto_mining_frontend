@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Navbar from '@/components/Navbar'
 import InnerHero from '@/components/InnerHero'
 import FooterCTA from '@/components/FooterCTA'
+import { trackCalculatorUsed } from '@/lib/analytics'
 
 // BTC mined per TH/s per day. Reflects current network difficulty + block subsidy + fees.
 // Matches the reference calculator (xyzmining.co.in) so user-facing numbers are comparable.
@@ -106,6 +107,12 @@ export default function ProfitabilityPage() {
   const [electricityRate, setElectricityRate] = useState(8)
   const [btcPrice, setBtcPrice] = useState<number | null>(null)
   const [btcError, setBtcError] = useState(false)
+  const calcUsedSent = useRef(false)
+  const reportCalcUsed = () => {
+    if (calcUsedSent.current) return
+    calcUsedSent.current = true
+    trackCalculatorUsed({ calcType: 'profitability', ...(typeof btcPrice === 'number' ? { btcPrice } : {}) })
+  }
 
   // CMS content
   useEffect(() => {
@@ -237,7 +244,7 @@ export default function ProfitabilityPage() {
                     min={0}
                     step={1}
                     value={Number.isFinite(hashrate) ? hashrate : ''}
-                    onChange={e => setHashrate(e.target.value === '' ? 0 : Number(e.target.value))}
+                    onChange={e => { reportCalcUsed(); setHashrate(e.target.value === '' ? 0 : Number(e.target.value)) }}
                     onFocus={e => { e.currentTarget.style.borderColor = 'var(--mint-400)'; e.currentTarget.style.boxShadow = '0 0 0 4px rgba(168,224,99,0.18)' }}
                     onBlur={e => { e.currentTarget.style.borderColor = 'rgba(251,251,243,0.14)'; e.currentTarget.style.boxShadow = 'none' }}
                     style={inputStyle}
@@ -252,7 +259,7 @@ export default function ProfitabilityPage() {
                     min={0}
                     step={0.5}
                     value={Number.isFinite(electricityRate) ? electricityRate : ''}
-                    onChange={e => setElectricityRate(e.target.value === '' ? 0 : Number(e.target.value))}
+                    onChange={e => { reportCalcUsed(); setElectricityRate(e.target.value === '' ? 0 : Number(e.target.value)) }}
                     onFocus={e => { e.currentTarget.style.borderColor = 'var(--mint-400)'; e.currentTarget.style.boxShadow = '0 0 0 4px rgba(168,224,99,0.18)' }}
                     onBlur={e => { e.currentTarget.style.borderColor = 'rgba(251,251,243,0.14)'; e.currentTarget.style.boxShadow = 'none' }}
                     style={inputStyle}

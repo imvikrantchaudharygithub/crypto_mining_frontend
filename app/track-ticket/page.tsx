@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Navbar from '@/components/Navbar'
 import InnerHero from '@/components/InnerHero'
 import FooterCTA from '@/components/FooterCTA'
+import { trackLookup } from '@/lib/analytics'
 
 type TicketStep = { label: string; desc: string; time: string; done: boolean; active: boolean }
 type ApiTicketStep = {
@@ -130,19 +131,22 @@ export default function TrackTicketPage() {
   const search = async () => {
     const id = ticketId.trim()
     if (!id) return
+    let lookupResult: 'found' | 'not_found' | 'error' = 'error'
     setSearching(true)
     setError('')
     setTicket(null)
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/get-ticket/${id}`)
-      if (res.status === 404) { setError(lookup?.notFoundMessage ?? 'No ticket found for that ID.'); return }
+      if (res.status === 404) { lookupResult = 'not_found'; setError(lookup?.notFoundMessage ?? 'No ticket found for that ID.'); return }
       const data = await res.json()
-      if (data.ticket) { setTicket(data.ticket) }
-      else { setError(lookup?.notFoundMessage ?? 'No ticket found for that ID.') }
+      if (data.ticket) { lookupResult = 'found'; setTicket(data.ticket) }
+      else { lookupResult = 'not_found'; setError(lookup?.notFoundMessage ?? 'No ticket found for that ID.') }
     } catch {
+      lookupResult = 'error'
       setError('Could not connect to server. Please try again.')
     } finally {
       setSearching(false)
+      trackLookup({ lookupType: 'ticket', result: lookupResult })
     }
   }
 
