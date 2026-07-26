@@ -186,20 +186,38 @@ export default function Navbar({
         </button>
       </nav>
 
-      {/* Mobile overlay menu */}
+      {/* Mobile overlay menu.
+          The overlay sits BELOW the navbar (z-index 99 vs 100) so the floating
+          header pill + its close (X) button stay clickable on top. That means
+          the menu content must clear the header from underneath: it lives in a
+          scrollable container whose inner stack uses `margin:auto` — it centres
+          when it fits and scrolls (top reachable) when it doesn't — with a
+          top pad that clears the fixed header and safe-area insets for notches. */}
       {menuOpen && (
         <div
           style={{
             position: 'fixed', inset: 0,
             background: 'var(--cream)',
             zIndex: 99,
+            overflowY: 'auto',
+            WebkitOverflowScrolling: 'touch',
+            overscrollBehavior: 'contain',
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
           }}
         >
+          <div
+            style={{
+              margin: 'auto',
+              width: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 4,
+              padding: 'calc(96px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom))',
+            }}
+          >
           {NAV_LINKS.map((l, i) => (
             <Link
               key={l.label}
@@ -208,10 +226,11 @@ export default function Navbar({
               style={{
                 fontFamily: 'var(--font-display)',
                 fontWeight: 700,
-                fontSize: 32,
+                fontSize: 'clamp(24px, 6.2vw, 32px)',
+                lineHeight: 1.1,
                 color: pathname === l.href ? 'var(--mint-500)' : 'var(--ink)',
                 textDecoration: 'none',
-                padding: '10px 0',
+                padding: 'clamp(6px, 1.4vh, 10px) 0',
                 opacity: 0,
                 animation: `fadeSlideUp 0.4s cubic-bezier(.2,.8,.2,1) ${i * 60}ms forwards`,
               }}
@@ -219,7 +238,7 @@ export default function Navbar({
               {l.label}
             </Link>
           ))}
-          <div style={{ marginTop: 20, opacity: 0, animation: `fadeSlideUp 0.4s cubic-bezier(.2,.8,.2,1) 300ms forwards` }}>
+          <div style={{ marginTop: 18, opacity: 0, animation: `fadeSlideUp 0.4s cubic-bezier(.2,.8,.2,1) 300ms forwards` }}>
             <QueryRoiTrigger variant="mobile" onClick={() => setMenuOpen(false)} />
           </div>
           <a
@@ -234,6 +253,7 @@ export default function Navbar({
             </svg>
             {callLabel}
           </a>
+          </div>
         </div>
       )}
 

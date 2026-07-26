@@ -103,7 +103,7 @@ function ProductHero({ p }: { p: Product }) {
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))',
           gap: 'clamp(40px,5vw,64px)',
           alignItems: 'flex-start',
         }}>
@@ -255,10 +255,14 @@ function ProductHero({ p }: { p: Product }) {
           </div>
         </div>
 
-        {/* Spec strip */}
-        <div className="reveal" style={{
+        {/* Spec strip — 2×2 on phones, single 4-across row from 640px up.
+            A fixed `repeat(4,1fr)` overflowed narrow screens because the big
+            numbers' min-content forced the tracks wider than the viewport,
+            clipping the 4th cell. Columns + dividers live in the stylesheet
+            below so they can switch cleanly at the breakpoint. */}
+        <div className="reveal spec-strip" style={{
           marginTop: 64,
-          display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
+          display: 'grid',
           padding: 'clamp(20px,3vw,28px) 0',
           borderTop: '1px solid rgba(10,22,40,0.18)',
           borderBottom: '1px solid rgba(10,22,40,0.18)',
@@ -268,15 +272,12 @@ function ProductHero({ p }: { p: Product }) {
             { k: 'POWER',      v: p.powerNum,    u: 'WATT' },
             { k: 'EFFICIENCY', v: p.efficiencyNum, u: p.efficiency?.replace(String(p.efficiencyNum), '').trim() || 'J/TH' },
             { k: 'NOISE',      v: p.noiseNum,    u: 'DB' },
-          ].map((s, i) => (
-            <div key={s.k} style={{
-              padding: 'clamp(0px,0px,0px) clamp(12px,2.5vw,32px)',
-              borderLeft: i === 0 ? 'none' : '1px solid rgba(10,22,40,0.12)',
-            }}>
+          ].map((s) => (
+            <div key={s.k} className="spec-cell" style={{ minWidth: 0 }}>
               <div className="mono" style={{ color: 'var(--navy-500)', marginBottom: 8, fontSize: 10 }}>━ {s.k}</div>
               <div style={{
                 fontFamily: 'var(--font-display)', fontWeight: 700,
-                fontSize: 'clamp(28px,4vw,52px)', lineHeight: 1, letterSpacing: '-0.04em',
+                fontSize: 'clamp(26px,4vw,52px)', lineHeight: 1, letterSpacing: '-0.04em',
                 color: 'var(--ink)',
               }}>
                 {s.v}
@@ -287,6 +288,15 @@ function ProductHero({ p }: { p: Product }) {
             </div>
           ))}
         </div>
+        <style>{`
+          .spec-strip { grid-template-columns: repeat(2, 1fr); gap: 24px 18px; }
+          .spec-cell { padding: 0; border-left: none; }
+          @media (min-width: 640px) {
+            .spec-strip { grid-template-columns: repeat(4, 1fr); gap: 0; }
+            .spec-cell { padding: 0 clamp(12px,2.5vw,32px); border-left: 1px solid rgba(10,22,40,0.12); }
+            .spec-cell:first-child { border-left: none; padding-left: 0; }
+          }
+        `}</style>
       </div>
     </section>
   )
