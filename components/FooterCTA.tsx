@@ -44,8 +44,13 @@ export default function FooterCTA({ data }: { data?: FooterCTAData }) {
   const sectionTag     = data?.sectionTag     ?? 'ready when you are'
   const headlinePrefix = data?.headlinePrefix ?? 'Start mining.'
   const headlineItalic = data?.headlineItalic ?? 'Today.'
-  const ctaLabel       = data?.cta?.label     ?? 'Open my contract →'
-  const ctaHref        = data?.cta?.href      ?? '#plans'
+  const ctaLabel       = data?.cta?.label     || 'Open my contract →'
+  // Was '#plans' — an anchor with no target on any page, since the Plans
+  // section was never rendered (component now deleted). The CMS currently
+  // supplies a href so this default was not live, but clearing that field in
+  // admin would have silently killed the footer CTA on every page. `||` also
+  // guards against the CMS sending ''.
+  const ctaHref        = data?.cta?.href      || '/shop'
   const links          = data?.quickLinks && data.quickLinks.length > 0 ? data.quickLinks : DEFAULT_LINKS
   const copyright      = data?.copyright      ?? '© 2026 Crypto Mining India · Crypto Mining Miles (CMM) · est 2017'
   const coordinates    = data?.coordinates    ?? 'N 28°37′12″ · E 77°13′08″ · New Delhi facility'

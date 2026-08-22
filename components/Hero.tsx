@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import QueryRoiTrigger from '@/components/query-roi/QueryRoiTrigger'
 import { trackCtaClick } from '@/lib/analytics'
@@ -28,7 +27,6 @@ type HeroProp = {
   headlineItalic?: string
   subtitleLines?: string[]
   primaryCta?: CTA
-  ghostCta?: CTA
   liveBadgeText?: string
   trustStrip?: TrustItem[]
   btcPrice?: BtcPrice
@@ -217,7 +215,6 @@ const HERO_CSS = `
 `
 
 export default function Hero({ hero }: { hero?: HeroProp }) {
-  const sectionRef = useRef<HTMLElement>(null)
   const h = hero ?? {}
 
   if (h.visible === false) return null
@@ -232,8 +229,10 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
   const headlineLine1    = h.headlineLine1    ?? 'Buy ASIC Bitcoin miners in India,'
   const headlineItalic   = h.headlineItalic   ?? 'earn everywhere'
   const subtitleLines    = h.subtitleLines && h.subtitleLines.length > 0 ? h.subtitleLines : DEFAULT_SUBTITLE
-  const primary          = h.primaryCta       ?? { label: 'Start Mining', href: '#plans' }
-  const ghost            = h.ghostCta         ?? { label: 'View Plans',   href: '#plans' }
+  // This was '#plans' — an anchor whose target never existed, because the
+  // Plans section was never rendered on any page (component now deleted). Both
+  // hero CTAs were therefore dead clicks. /shop is the real buy path.
+  const primary          = h.primaryCta       ?? { label: 'Start Mining', href: '/shop' }
   const liveBadgeText    = h.liveBadgeText    ?? '52,847 miners online now'
   const trustItems       = h.trustStrip && h.trustStrip.length > 0 ? h.trustStrip : DEFAULT_TRUST
 
@@ -245,20 +244,12 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
   const btcDirection     = btc.deltaDirection === 'down' ? 'down' : 'up'
   const btcShow          = btcVisible && !!btcValue
 
-  useEffect(() => {
-    const els = sectionRef.current?.querySelectorAll('.reveal')
-    if (!els) return
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target) } }),
-      { threshold: 0.1 }
-    )
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [])
+  // No IntersectionObserver here: the whole hero is the first viewport, so its
+  // entrance is driven by the .reveal-onload CSS animation (see globals.css).
+  // Waiting for hydration to un-hide it made the H1 invisible to LCP.
 
   return (
     <section
-      ref={sectionRef}
       style={{ minHeight: '100vh', position: 'relative', background: 'var(--cream)', overflow: 'hidden' }}
     >
       <div style={{ position: 'absolute', inset: 0 }}>
@@ -288,7 +279,7 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
         }}
       >
         <div
-          className="reveal"
+          className="reveal-onload"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -341,7 +332,7 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
         </div>
 
         <h1
-          className="reveal"
+          className="reveal-onload"
           style={{
             fontFamily: 'var(--font-display)',
             fontWeight: 700,
@@ -372,7 +363,7 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
           {subtitleLines.map((line, i) => (
             <li
               key={i}
-              className="reveal hero-checklist-item"
+              className="reveal-onload hero-checklist-item"
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -383,7 +374,7 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
                 borderRadius: 14,
                 backdropFilter: 'blur(8px)',
                 WebkitBackdropFilter: 'blur(8px)',
-                transitionDelay: `${80 + i * 90}ms`,
+                animationDelay: `${80 + i * 90}ms`,
                 boxShadow: '0 4px 18px -10px rgba(10,22,40,0.12)',
               }}
             >
@@ -423,28 +414,26 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
         <style dangerouslySetInnerHTML={{ __html: HERO_CSS }} />
 
         <div
-          className="reveal"
+          className="reveal-onload"
           style={{
             display: 'flex',
             gap: 14,
             alignItems: 'center',
             flexWrap: 'wrap',
-            transitionDelay: '160ms',
+            animationDelay: '160ms',
           }}
         >
+          {/* `|| '/shop'`, not `?? '/shop'`: the CMS stores this field, and an
+              admin clearing it yields '' — which `??` would happily pass
+              through as href="" (a no-op click), reintroducing this exact bug. */}
           <a
-            href={primary.href ?? '#plans'}
+            href={primary.href || '/shop'}
             className="btn-primary"
             onClick={() => trackCtaClick({ ctaName: 'hero_primary', location: 'home_hero' })}
           >
             <span className="dot" />
-            {primary.label ?? 'Start Mining'} <span>→</span>
+            {primary.label || 'Start Mining'} <span>→</span>
           </a>
-          <a
-            href={ghost.href ?? '#plans'}
-            className="btn-ghost"
-            onClick={() => trackCtaClick({ ctaName: 'hero_ghost', location: 'home_hero' })}
-          >{ghost.label ?? 'View Plans'}</a>
           <QueryRoiTrigger variant="hero" />
 
           <div
@@ -464,7 +453,7 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
         </div>
 
         <div
-          className="reveal"
+          className="reveal-onload"
           style={{
             display: 'flex',
             gap: 'clamp(20px, 4vw, 48px)',
@@ -472,7 +461,7 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
             paddingTop: 40,
             borderTop: '1px solid rgba(10,22,40,0.12)',
             flexWrap: 'wrap',
-            transitionDelay: '240ms',
+            animationDelay: '240ms',
           }}
         >
           {trustItems.map((t, i) => (

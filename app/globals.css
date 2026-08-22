@@ -185,6 +185,43 @@ body {
   transform: translateY(0);
 }
 
+/* ── ABOVE-THE-FOLD REVEAL ──────────────────────────── */
+/* Identical fade-up to .reveal, but driven by a CSS animation that starts
+   at first paint instead of an IntersectionObserver that cannot run until
+   the bundle has downloaded and hydrated.
+   Content sitting at opacity:0 is invisible to Largest Contentful Paint, so
+   gating the first viewport on JS cost ~6.2s of LCP "render delay" on
+   throttled mobile (Lighthouse mobile 58, desktop 93) even though the HTML
+   was fully server-rendered.
+   Use .reveal-onload for anything in the first viewport, .reveal for
+   everything below it — below the fold the observer is still the right tool,
+   because there the reveal is genuinely scroll-triggered. */
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* fill-mode is `backwards`, not `both`, on purpose: `backwards` holds the
+   from-state during animation-delay (so the stagger still works) but releases
+   the properties once the animation ends. `both` would keep transform pinned
+   to translateY(0) forever and silently break :hover lifts such as
+   .hero-checklist-item:hover. */
+.reveal-onload {
+  animation: revealUp 0.9s cubic-bezier(.2,.8,.2,1) backwards;
+}
+
+/* Respect the OS "reduce motion" setting: show everything, animate nothing.
+   Also acts as a safety net for .reveal if JS ever fails to run. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-onload {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* ── COIN ───────────────────────────────────────────── */
 .coin {
   border-radius: 50%;

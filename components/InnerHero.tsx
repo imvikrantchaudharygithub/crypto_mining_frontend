@@ -1,7 +1,3 @@
-'use client'
-
-import { useEffect, useRef } from 'react'
-
 interface InnerHeroProps {
   tagNum: string
   tagLabel: string
@@ -12,26 +8,16 @@ interface InnerHeroProps {
 }
 
 export default function InnerHero({ tagNum, tagLabel, headline, italicWord, mono, bgVariant = 'cream' }: InnerHeroProps) {
-  const ref = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    const els = ref.current?.querySelectorAll('.reveal')
-    if (!els) return
-    // Immediately mark in-view hero elements visible; use rootMargin for below-fold
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target) } }),
-      { threshold: 0, rootMargin: '0px 0px 0px 0px' }
-    )
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [])
+  // An inner-page hero is always in the first viewport, so its entrance runs
+  // off the .reveal-onload CSS animation rather than an IntersectionObserver.
+  // That removes the hydration dependency (the H1 was invisible to LCP until
+  // JS ran) and lets this stay a server component.
 
   const bgMap = { cream: 'var(--cream)', navy: 'var(--navy-900)', mint: 'var(--mint-100)' }
   const colorMap = { cream: 'var(--ink)', navy: 'var(--cream)', mint: 'var(--ink)' }
 
   return (
     <section
-      ref={ref}
       style={{
         paddingTop: 'clamp(120px,15vw,180px)',
         paddingBottom: 'clamp(60px,8vw,100px)',
@@ -58,7 +44,7 @@ export default function InnerHero({ tagNum, tagLabel, headline, italicWord, mono
 
       <div style={{ position: 'relative', maxWidth: 1280, margin: '0 auto' }}>
         <div
-          className="reveal"
+          className="reveal-onload"
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 10,
             fontFamily: 'var(--font-mono)', fontSize: 11,
@@ -73,14 +59,14 @@ export default function InnerHero({ tagNum, tagLabel, headline, italicWord, mono
         </div>
 
         <h1
-          className="reveal"
+          className="reveal-onload"
           style={{
             fontFamily: 'var(--font-display)',
             fontSize: 'clamp(52px,10vw,140px)',
             fontWeight: 700,
             letterSpacing: '-0.04em',
             lineHeight: 0.94,
-            transitionDelay: '80ms',
+            animationDelay: '80ms',
           }}
         >
           {headline}<br />
@@ -89,12 +75,12 @@ export default function InnerHero({ tagNum, tagLabel, headline, italicWord, mono
 
         {mono && (
           <p
-            className="reveal mono"
+            className="reveal-onload mono"
             style={{
               marginTop: 'clamp(20px,3vw,32px)',
               color: bgVariant === 'navy' ? 'rgba(251,251,243,0.45)' : 'var(--navy-300)',
               fontSize: 12,
-              transitionDelay: '160ms',
+              animationDelay: '160ms',
             }}
           >
             // {mono}
