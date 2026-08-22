@@ -225,7 +225,11 @@ export default function Hero({ hero }: { hero?: HeroProp }) {
   const sectionTag       = h.sectionTag       ?? 'A new kind of mining'
   const cornerLeft       = h.cornerLabelLeft  ?? '[ 01 ] — Hashrate as a service'
   const cornerRight      = h.cornerLabelRight ?? 'N 28°37′ · E 77°13′\nMining facility · live'
-  const headlineLine1    = h.headlineLine1    ?? 'Mine smarter,'
+  // The H1 is the page's strongest on-page ranking signal, so the fallback
+  // names what the site sells instead of being a slogan. NOTE: the CMS
+  // currently supplies `headlineLine1`, which wins over this default — the
+  // live H1 only changes once it's edited in admin.
+  const headlineLine1    = h.headlineLine1    ?? 'Buy ASIC Bitcoin miners in India,'
   const headlineItalic   = h.headlineItalic   ?? 'earn everywhere'
   const subtitleLines    = h.subtitleLines && h.subtitleLines.length > 0 ? h.subtitleLines : DEFAULT_SUBTITLE
   const primary          = h.primaryCta       ?? { label: 'Start Mining', href: '#plans' }

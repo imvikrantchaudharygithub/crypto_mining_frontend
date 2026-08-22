@@ -8,9 +8,14 @@ import HowItWorks from '@/components/HowItWorks'
 import Team from '@/components/Team'
 import SoftwarePartners from '@/components/SoftwarePartners'
 import FAQ from '@/components/FAQ'
+import LearnTeaser from '@/components/LearnTeaser'
 import FooterCTA from '@/components/FooterCTA'
 import { HARDWARE_FAQS } from '@/lib/faqData'
 import { faqPageSchema } from '@/lib/schema'
+
+// Render statically and refresh on a window. The backend purges this path via
+// POST /api/revalidate after an admin edit, so content still publishes at once.
+export const revalidate = 600
 
 export default async function Page() {
   const data = await fetchApi<{ success: boolean; homePage: any; navLinks: any[]; team: any[]; softwarePartners: any[] }>(
@@ -35,6 +40,7 @@ export default async function Page() {
       <HowItWorks data={hp.howItWorks ?? null} />
       <Team data={hp.teamSection ?? null} members={data?.team ?? []} />
       <FAQ data={hp.faqs ?? null} />
+      <LearnTeaser />
       <FooterCTA data={hp.footerCta ?? null} />
     </main>
   )

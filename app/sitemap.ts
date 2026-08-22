@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { allGuideSlugs } from '@/lib/guides'
+import { RETIRED_BLOG_SLUGS } from '@/lib/retiredBlogPosts'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://cryptominingindia.com'
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.cryptominingindia.com/api'
@@ -46,6 +47,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/crypto-miner-delhi`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/profitability`,   lastModified: now, changeFrequency: 'weekly',  priority: 0.8 },
     { url: `${SITE_URL}/service-request`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/send-repair`,     lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/track-repair`,    lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${SITE_URL}/warranty`,        lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/contact`,         lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE_URL}/track-ticket`,    lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
@@ -68,7 +71,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  const blogs = await fetchBlogSlugs()
+  // Retired posts now 301 to their /learn twin — a sitemap must only list
+  // URLs that return 200, so drop them here as well as redirecting them.
+  const blogs = (await fetchBlogSlugs()).filter((p) => !RETIRED_BLOG_SLUGS.includes(p.slug))
   const blogRoutes: MetadataRoute.Sitemap = blogs.map((p) => ({
     url: `${SITE_URL}/blog/${p.slug}`,
     lastModified: p.updatedAt ? new Date(p.updatedAt) : now,

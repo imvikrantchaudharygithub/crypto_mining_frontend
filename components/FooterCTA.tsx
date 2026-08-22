@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { LogoMark } from '@/components/Logo'
+import { GUIDE_LINKS } from '@/lib/guideLinks'
 
 type FooterCTAData = {
   visible?: boolean
@@ -155,6 +156,61 @@ export default function FooterCTA({ data }: { data?: FooterCTAData }) {
             </a>
           ))}
         </div>
+
+        {/* Guides. Code-owned rather than driven by `quickLinks`, so the
+            admin-supplied link set can't drop the only crawl path into
+            /learn/* — these pages have no other inbound links. */}
+        <nav
+          aria-label="Mining guides"
+          style={{
+            marginTop: 56,
+            paddingTop: 32,
+            borderTop: '1px solid rgba(251,251,243,0.08)',
+            textAlign: 'left',
+          }}
+        >
+          <div
+            className="mono"
+            style={{
+              fontSize: 11,
+              letterSpacing: '0.15em',
+              textTransform: 'uppercase',
+              color: 'var(--mint-300)',
+              marginBottom: 20,
+            }}
+          >
+            Guides
+          </div>
+          <ul
+            style={{
+              listStyle: 'none',
+              margin: 0,
+              padding: 0,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gap: '12px clamp(24px,4vw,56px)',
+            }}
+          >
+            {GUIDE_LINKS.map(({ slug, title }) => (
+              <li key={slug}>
+                <a
+                  href={`/learn/${slug}`}
+                  style={{
+                    color: 'rgba(251,251,243,0.55)',
+                    textDecoration: 'none',
+                    fontSize: 13.5,
+                    lineHeight: 1.45,
+                    transition: 'color 0.2s',
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.color = 'var(--mint-300)')}
+                  onMouseLeave={e => (e.currentTarget.style.color = 'rgba(251,251,243,0.55)')}
+                >
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
       <div

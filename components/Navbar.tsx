@@ -14,6 +14,7 @@ const DEFAULT_NAV_LINKS = [
   { label: 'Service request', href: '/service-request' },
   { label: 'Send Repair',     href: '/send-repair' },
   { label: 'Warranty',        href: '/warranty' },
+  { label: 'Learn',           href: '/learn' },
   { label: 'Blog',            href: '/blog' },
   { label: 'Track Ticket',    href: '/track-ticket' },
   { label: 'Contact',         href: '/contact' },
